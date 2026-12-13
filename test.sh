@@ -19,5 +19,5 @@ assert(){
 assert 1 1
 assert 33 33
 assert 21 "5+20-4"
-assert 41 " 12 + 34 - 5 "
+assert 53 " 12 + 34 - 5+12 "
 echo OK
