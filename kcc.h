@@ -1,3 +1,6 @@
+#ifndef KCC_H
+#define KCC_H
+
 #include <ctype.h>
 #include <stdarg.h>
 #include <stdbool.h>
@@ -5,19 +8,19 @@
 #include <stdlib.h>
 #include <string.h>
 
-// トークンの種類
+//
+// トークナイザ (tokenize.c)
+//
 typedef enum
 {
   TK_RESERVED, // 記号
   TK_IDENT,    // 識別子
   TK_NUM,      // 整数トークン
-  TK_EOF,      // 入力の終わりを示すトークン
-  TK_RETURN,   // リターントークン
+  TK_RETURN,   // return
+  TK_EOF,      // 入力の終わり
 } TokenKind;
 
 typedef struct Token Token;
-
-// トークン型
 struct Token
 {
   TokenKind kind; // トークンの型
@@ -27,26 +30,38 @@ struct Token
   int len;        // トークンの長さ
 };
 
-// 抽象構文木のノード種類
+void error(char *fmt, ...);
+void error_at(char *loc, char *fmt, ...);
+bool consume(char *op);
+Token *consume_ident(void);
+void expect(char *op);
+int expect_number(void);
+bool at_eof(void);
+void tokenize(void);
+
+extern char *user_input;
+extern Token *token;
+
+//
+// パーサ (parse.c)
+//
 typedef enum
 {
-  ND_ADD,    //+
-  ND_SUB,    //-
-  ND_MUL,    //*
+  ND_ADD,    // +
+  ND_SUB,    // -
+  ND_MUL,    // *
   ND_DIV,    // /
-  ND_EQ,     //==(Equal)
-  ND_NE,     //!=(Not Equal)
-  ND_LT,     //<(Less Than)
-  ND_LTE,    //<=(Less Than or Equal)
-  ND_ASSIGN, //=
+  ND_EQ,     // ==
+  ND_NE,     // !=
+  ND_LT,     // <
+  ND_LTE,    // <=
+  ND_ASSIGN, // =
   ND_LVAR,   // ローカル変数
-  ND_NUM,    // 正数
-  ND_RETURN, // リターン
+  ND_RETURN, // return
+  ND_NUM,    // 整数
 } NodeKind;
 
 typedef struct Node Node;
-
-// 抽象構文木のノードの型
 struct Node
 {
   NodeKind kind; // ノードの型
@@ -59,29 +74,20 @@ struct Node
 typedef struct LVar LVar;
 struct LVar
 {
-  LVar *next;
-  char *name;
-  int len;
-  int offset;
+  LVar *next; // 次の変数かNULL
+  char *name; // 変数の名前
+  int len;    // 名前の長さ
+  int offset; // RBPからのオフセット
 };
 
+void program(void);
+
+extern Node *code[100];
 extern LVar *locals;
 
-void error(char *fmt, ...);
-void error_at(char *loc, char *fmt, ...);
-bool consume(char *op);
-void expect(char *op);
-int expect_number();
-bool at_eof();
-void tokenize();
-void program();
+//
+// コードジェネレータ (codegen.c)
+//
 void gen(Node *node);
-extern Node *code[100];
 
-// 入力プログラム
-extern char *user_input;
-
-// 現在着目しているトークン
-extern Token *token;
-
-void codegen(Node *node);
+#endif
