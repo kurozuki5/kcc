@@ -56,4 +56,11 @@ assert 14 'a1=3; b2=5; a1+b2*2+1;'
 assert 10 '_foo=4; bar_1=6; _foo+bar_1;'
 assert 6 'foo=1; foo=foo+2; bar=foo*2; bar;'
 assert 1 'foo=3; foobar=5; foo<foobar;'
+
+# return 文
+assert 1 'return 1;'
+assert 3 'return 1 + 2;'
+assert 5 'foo = 2; bar = 3; return foo + bar;'
+assert 3 'return 3; return 5;'
+assert 8 'a = 3; b = 5; return a + b; a = 10; return a;'
 echo OK

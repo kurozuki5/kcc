@@ -11,7 +11,8 @@ typedef enum
   TK_RESERVED, // 記号
   TK_IDENT,    // 識別子
   TK_NUM,      // 整数トークン
-  TK_EOF       // 入力の終わりを示すトークン
+  TK_EOF,      // 入力の終わりを示すトークン
+  TK_RETURN,   // リターントークン
 } TokenKind;
 
 typedef struct Token Token;
@@ -40,6 +41,7 @@ typedef enum
   ND_ASSIGN, //=
   ND_LVAR,   // ローカル変数
   ND_NUM,    // 正数
+  ND_RETURN, // リターン
 } NodeKind;
 
 typedef struct Node Node;
@@ -55,7 +57,7 @@ struct Node
 };
 
 typedef struct LVar LVar;
-struct  LVar
+struct LVar
 {
   LVar *next;
   char *name;
