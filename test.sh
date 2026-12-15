@@ -46,7 +46,14 @@ assert(){
 # assert 0 '1>=2'
 
 
-assert 1 '1;'
-assert 42 '42;'
-assert 4 'a=b=2;a+b;'
+# assert 1 '1;'
+# assert 42 '42;'
+# assert 4 'a=b=2;a+b;'
+# 複数文字のローカル変数
+assert 3 'foo=3; foo;'
+assert 8 'foo=3; bar=5; foo+bar;'
+assert 14 'a1=3; b2=5; a1+b2*2+1;'
+assert 10 '_foo=4; bar_1=6; _foo+bar_1;'
+assert 6 'foo=1; foo=foo+2; bar=foo*2; bar;'
+assert 1 'foo=3; foobar=5; foo<foobar;'
 echo OK

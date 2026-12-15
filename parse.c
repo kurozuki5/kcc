@@ -25,6 +25,16 @@ void error_at(char *loc, char *fmt, ...)
   exit(1);
 }
 
+bool is_ident1(char c)
+{
+  return ('a' <= c && c <= 'z') || ('A' <= c && c <= 'Z') || c == '_';
+}
+
+bool is_ident2(char c)
+{
+  return is_ident1(c) || ('0' <= c && c <= '9');
+}
+
 // 次のトークンが期待している記号の時には、トークンを一つ読み進めて
 // 真を返す。それ以外の場合は偽を返す。
 bool consume(char *op)
@@ -88,6 +98,18 @@ Token *new_token(TokenKind kind, Token *cur, char *str, int len)
   return tok;
 }
 
+LVar *find_lvar(Token *tok)
+{
+  for (LVar *var = locals; var; var = var->next)
+  {
+    if (var->len == tok->len && !memcmp(tok->str, var->name, var->len))
+    {
+      return var;
+    }
+  }
+  return NULL;
+}
+
 // 入力文字列user_inputをトークナイズしてそれを返す
 void tokenize()
 {
@@ -103,12 +125,24 @@ void tokenize()
       p++;
       continue;
     }
+
+    if (is_ident1(*p))
+    {
+      char *q = p++;
+      while (is_ident2(*p))
+      {
+        p++;
+      }
+      cur = new_token(TK_IDENT, cur, q, p - q);
+      continue;
+    }
+
     if ('a' <= *p && *p <= 'z')
     {
       cur = new_token(TK_IDENT, cur, p++, 1);
       continue;
     }
-    if (strchr("=+-*/();", *p))
+    if (strchr("+-*/();", *p))
     {
       cur = new_token(TK_RESERVED, cur, p++, 1);
       continue;
@@ -125,7 +159,7 @@ void tokenize()
       p += 2;
       continue;
     }
-    if (strchr("<>", *p))
+    if (strchr("<>=", *p))
     {
       cur = new_token(TK_RESERVED, cur, p++, 1);
       continue;
@@ -135,7 +169,7 @@ void tokenize()
   }
 
   new_token(TK_EOF, cur, p, 0);
-  token=head.next;
+  token = head.next;
 }
 
 Node *new_node(NodeKind kind, Node *lhs, Node *rhs)
@@ -277,9 +311,23 @@ Node *primary()
   {
     Node *node = calloc(1, sizeof(Node));
     node->kind = ND_LVAR;
-    node->offset = (tok->str[0] - 'a' + 1) * 8;
+
+    LVar *lvar = find_lvar(tok);
+    if (lvar)
+    {
+      node->offset = lvar->offset;
+    }
+    else
+    {
+      lvar = calloc(1, sizeof(LVar));
+      lvar->next = locals;
+      lvar->name = tok->str;
+      lvar->len = tok->len;
+      lvar->offset = (locals ? locals->offset : 0) + 8;
+      node->offset = lvar->offset;
+      locals = lvar;
+    }
     return node;
   }
-
   return new_node_num(expect_number());
 }
