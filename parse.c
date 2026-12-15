@@ -37,6 +37,17 @@ bool consume(char *op)
   return true;
 }
 
+Token *consume_ident()
+{
+  if (token->kind != TK_IDENT)
+  {
+    return NULL;
+  }
+  Token *tok = token;
+  token = token->next;
+  return tok;
+}
+
 // 次のトークンが期待している記号の時は、トークンを一つ読み進める。
 // それ以外の場合はエラー報告する。
 void expect(char *op)
@@ -67,7 +78,7 @@ bool at_eof()
 }
 
 // 新しいトークンを作成してcurに繋げる
-Token *new_token(TOkenKind kind, Token *cur, char *str, int len)
+Token *new_token(TokenKind kind, Token *cur, char *str, int len)
 {
   Token *tok = calloc(1, sizeof(Token));
   tok->kind = kind;
@@ -78,7 +89,7 @@ Token *new_token(TOkenKind kind, Token *cur, char *str, int len)
 }
 
 // 入力文字列user_inputをトークナイズしてそれを返す
-Token *tokenize()
+void tokenize()
 {
   char *p = user_input;
   Token head;
@@ -92,7 +103,12 @@ Token *tokenize()
       p++;
       continue;
     }
-    if (strchr("+-*/()", *p))
+    if ('a' <= *p && *p <= 'z')
+    {
+      cur = new_token(TK_IDENT, cur, p++, 1);
+      continue;
+    }
+    if (strchr("=+-*/();", *p))
     {
       cur = new_token(TK_RESERVED, cur, p++, 1);
       continue;
@@ -119,7 +135,7 @@ Token *tokenize()
   }
 
   new_token(TK_EOF, cur, p, 0);
-  return head.next;
+  token=head.next;
 }
 
 Node *new_node(NodeKind kind, Node *lhs, Node *rhs)
@@ -145,11 +161,37 @@ Node *add();
 Node *mul();
 Node *unary();
 Node *primary();
+Node *code[100];
+Node *assign()
+{
+  Node *node = equality();
+  if (consume("="))
+  {
+    node = new_node(ND_ASSIGN, node, assign());
+  }
+  return node;
+}
 
 Node *expr()
 {
-  Node *node = equality();
+  return assign();
+}
+
+Node *stmt()
+{
+  Node *node = expr();
+  expect(";");
   return node;
+}
+
+void program()
+{
+  int i = 0;
+  while (!at_eof())
+  {
+    code[i++] = stmt();
+  }
+  code[i] = NULL;
 }
 
 Node *equality()
@@ -229,5 +271,15 @@ Node *primary()
     expect(")");
     return node;
   }
+
+  Token *tok = consume_ident();
+  if (tok)
+  {
+    Node *node = calloc(1, sizeof(Node));
+    node->kind = ND_LVAR;
+    node->offset = (tok->str[0] - 'a' + 1) * 8;
+    return node;
+  }
+
   return new_node_num(expect_number());
 }

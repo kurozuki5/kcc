@@ -9,18 +9,19 @@
 typedef enum
 {
   TK_RESERVED, // 記号
+  TK_IDENT,    // 識別子
   TK_NUM,      // 整数トークン
   TK_EOF       // 入力の終わりを示すトークン
-} TOkenKind;
+} TokenKind;
 
 typedef struct Token Token;
 
 // トークン型
 struct Token
 {
-  TOkenKind kind; // トークンの型
+  TokenKind kind; // トークンの型
   Token *next;    // 次の入力トークン
-  int val;        // kinfdがTKNUMの場合、その数値
+  int val;        // kindがTK_NUMの場合、その数値
   char *str;      // トークン文字列
   int len;        // トークンの長さ
 };
@@ -28,15 +29,17 @@ struct Token
 // 抽象構文木のノード種類
 typedef enum
 {
-  ND_ADD, //+
-  ND_SUB, //-
-  ND_MUL, //*
-  ND_DIV, // /
-  ND_EQ,  //==(Equal)
-  ND_NE,  //!=(Not Equal)
-  ND_LT,  //<(Less Than)
-  ND_LTE, //<=(Less Than or Equal)
-  ND_NUM, // 正数
+  ND_ADD,    //+
+  ND_SUB,    //-
+  ND_MUL,    //*
+  ND_DIV,    // /
+  ND_EQ,     //==(Equal)
+  ND_NE,     //!=(Not Equal)
+  ND_LT,     //<(Less Than)
+  ND_LTE,    //<=(Less Than or Equal)
+  ND_ASSIGN, //=
+  ND_LVAR,   // ローカル変数
+  ND_NUM,    // 正数
 } NodeKind;
 
 typedef struct Node Node;
@@ -47,7 +50,8 @@ struct Node
   NodeKind kind; // ノードの型
   Node *lhs;     // 左辺
   Node *rhs;     // 右辺
-  int val;       // kindが整数の場合のみ使う
+  int val;       // kindがND_NUMの場合のみ使う
+  int offset;    // kindがND_LVARの場合のみ使う
 };
 
 void error(char *fmt, ...);
@@ -56,8 +60,10 @@ bool consume(char *op);
 void expect(char *op);
 int expect_number();
 bool at_eof();
-Token *tokenize();
-Node *expr();
+void tokenize();
+void program();
+void gen(Node *node);
+extern Node *code[100];
 
 // 入力プログラム
 extern char *user_input;
