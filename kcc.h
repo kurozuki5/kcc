@@ -38,6 +38,7 @@ void expect(char *op);
 int expect_number(void);
 bool at_eof(void);
 void tokenize(void);
+static bool keyword(char **p, char *word, int len, Token **tok);
 
 extern char *user_input;
 extern Token *token;
@@ -58,6 +59,9 @@ typedef enum
   ND_ASSIGN, // =
   ND_LVAR,   // ローカル変数
   ND_RETURN, // return
+  ND_IF,     // if
+  ND_FOR,    // for
+  ND_WHILE,  // while
   ND_NUM,    // 整数
 } NodeKind;
 
@@ -67,8 +71,14 @@ struct Node
   NodeKind kind; // ノードの型
   Node *lhs;     // 左辺
   Node *rhs;     // 右辺
-  int val;       // kindがND_NUMの場合のみ使う
-  int offset;    // kindがND_LVARの場合のみ使う
+  //"if","while","for"用
+  Node *init;
+  Node *inc;
+  Node *cond;
+  Node *then;
+  Node *els;
+  int val;    // kindがND_NUMの場合のみ使う
+  int offset; // kindがND_LVARの場合のみ使う
 };
 
 typedef struct LVar LVar;

@@ -58,12 +58,57 @@ static Node *stmt(void)
   {
     token = token->next;
     node = new_node(ND_RETURN, expr(), NULL);
+    expect(";");
+  }
+  else if (consume("if"))
+  {
+    node = new_node(ND_IF, NULL, NULL);
+    expect("(");
+    node->cond = expr();
+    expect(")");
+    node->then = stmt();
+    if (consume("else"))
+    {
+      node->els = stmt();
+    }
+    return node;
+  }
+  else if (consume("while"))
+  {
+    node = new_node(ND_WHILE, NULL, NULL);
+    expect("(");
+    node->cond = expr();
+    expect(")");
+    node->then = stmt();
+    return node;
+  }
+  else if (consume("for"))
+  {
+    node = new_node(ND_FOR, NULL, NULL);
+    expect("(");
+    if (!consume(";"))
+    {
+      node->init = expr();
+      expect(";");
+    }
+    if (!consume(";"))
+    {
+      node->cond = expr();
+      expect(";");
+    }
+    if (!consume(")"))
+    {
+      node->inc = expr();
+      expect(")");
+    }
+    node->then = stmt();
+    return node;
   }
   else
   {
     node = expr();
+    expect(";");
   }
-  expect(";");
   return node;
 }
 

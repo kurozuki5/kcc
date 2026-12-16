@@ -1,5 +1,7 @@
 #include "kcc.h"
 
+static int labelseq = 1; // ラベル名が重複しないための連番カウンタ
+
 static void gen_lval(Node *node)
 {
     if (node->kind != ND_LVAR)
@@ -39,6 +41,75 @@ void gen(Node *node)
         printf("  pop rbp\n");
         printf("  ret\n");
         return;
+    case ND_IF:
+    {
+        int seq = labelseq++;
+        gen(node->cond);
+        printf("  pop rax\n");
+        printf("  cmp rax, 0\n");
+        if (node->els)
+        {
+            printf("  je  .Lelse%d\n", seq);
+            gen(node->then);
+            printf("  pop rax\n"); // thenの文が積んだ値を掃除
+            printf("  jmp .Lend%d\n", seq);
+            printf(".Lelse%d:\n", seq);
+            gen(node->els);
+            printf("  pop rax\n"); // elsの文が積んだ値を掃除
+        }
+        else
+        {
+            printf("  je  .Lend%d\n", seq);
+            gen(node->then);
+            printf("  pop rax\n"); // thenの文が積んだ値を掃除
+        }
+        printf(".Lend%d:\n", seq);
+        printf("  push 0\n"); // mainループの pop rax と帳尻を合わせるダミー値
+        return;
+    }
+    case ND_WHILE:
+    {
+        int seq = labelseq++;
+        printf(".Lbegin%d:\n", seq);
+        gen(node->cond);
+        printf("  pop rax\n");
+        printf("  cmp rax, 0\n");
+        printf("  je  .Lend%d\n", seq);
+        gen(node->then);
+        printf("  pop rax\n"); // thenの文が積んだ値を掃除
+        printf("  jmp .Lbegin%d\n", seq);
+        printf(".Lend%d:\n", seq);
+        printf("  push 0\n"); // mainループの pop rax と帳尻を合わせるダミー値
+        return;
+    }
+    case ND_FOR:
+    {
+        int seq = labelseq++;
+        if (node->init)
+        {
+            gen(node->init);
+            printf("  pop rax\n"); // initの式が積んだ値を掃除
+        }
+        printf(".Lbegin%d:\n", seq);
+        if (node->cond)
+        {
+            gen(node->cond);
+            printf("  pop rax\n");
+            printf("  cmp rax, 0\n");
+            printf("  je  .Lend%d\n", seq);
+        }
+        gen(node->then);
+        printf("  pop rax\n"); // thenの文が積んだ値を掃除
+        if (node->inc)
+        {
+            gen(node->inc);
+            printf("  pop rax\n"); // incの式が積んだ値を掃除
+        }
+        printf("  jmp .Lbegin%d\n", seq);
+        printf(".Lend%d:\n", seq);
+        printf("  push 0\n"); // mainループの pop rax と帳尻を合わせるダミー値
+        return;
+    }
     default:
         break;
     }
