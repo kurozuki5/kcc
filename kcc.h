@@ -38,6 +38,7 @@ void expect(char *op);
 int expect_number(void);
 bool at_eof(void);
 void tokenize(void);
+bool keyword(char *p,char *word,int len,Token *tok);
 
 extern char *user_input;
 extern Token *token;

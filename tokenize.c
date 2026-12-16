@@ -96,6 +96,18 @@ static Token *new_token(TokenKind kind, Token *cur, char *str, int len)
   return tok;
 }
 
+// キーワード
+bool keyword(char *p, char *word, int len, Token *cur)
+{
+  if (startswith(p, word) && !is_ident2(p[len]))
+  {
+    cur = new_token(TK_RESERVED, cur, p, len);
+    p += len;
+    return true;
+  }
+  return false;
+}
+
 // トークナイザ
 void tokenize(void)
 {
@@ -112,12 +124,15 @@ void tokenize(void)
     }
 
     // キーワード
-    if (startswith(p, "return") && !is_ident2(p[6]))
+     if (startswith(p, "return") && !is_ident2(p[6]))
     {
       cur = new_token(TK_RETURN, cur, p, 6);
       p += 6;
       continue;
     }
+    if(keyword(p,"if",2,cur))continue;
+    if(keyword(p,"else",6,cur))continue;
+    if(keyword(p,"while",6,cur))continue;
 
     // 識別子
     if (is_ident1(*p))
