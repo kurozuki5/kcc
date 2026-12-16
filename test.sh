@@ -61,4 +61,55 @@ assert 3 'return 1 + 2;'
 assert 5 'foo = 2; bar = 3; return foo + bar;'
 assert 3 'return 3; return 5;'
 assert 8 'a = 3; b = 5; return a + b; a = 10; return a;'
+
+assert 3 'if (1) return 3; return 5;'
+assert 5 'if (0) return 3; return 5;'
+assert 3 'if (1) return 3; else return 5;'
+assert 5 'if (0) return 3; else return 5;'
+assert 10 'i = 0; while (i < 10) i = i + 1; return i;'
+assert 55 'j = 0; for (i = 0; i <= 10; i = i + 1) j = j + i; return j;'
+assert 3 'for (;;) return 3; return 5;'
+
+# ネストした if-else（else は内側の if (0) に結びつくはず）
+assert 2 'if (1) if (0) return 1; else return 2; return 3;'
+assert 3 'if (0) if (1) return 1; else return 2; return 3;'
+
+# else if の連鎖（3段階分岐）
+assert 1 'a = 1; if (a == 1) return 1; else if (a == 2) return 2; else return 3;'
+assert 2 'a = 2; if (a == 1) return 1; else if (a == 2) return 2; else return 3;'
+assert 3 'a = 9; if (a == 1) return 1; else if (a == 2) return 2; else return 3;'
+
+# 条件式に複雑な計算や比較を入れる
+assert 10 'a = 3; b = 4; if (a * 2 + 1 == b + 3) return 10; return 20;'
+
+# init 省略
+assert 10 'i = 0; for (; i < 10; i = i + 1) i = i; return i;'
+
+# inc 省略（本体側でカウントアップ）
+assert 10 'for (i = 0; i < 10;) i = i + 1; return i;'
+
+# init と inc を両方省略（実質 while と同じ）
+assert 5 'i = 0; for (; i < 5;) i = i + 1; return i;'
+
+# cond 省略（無限ループを return で脱出）
+assert 7 'for (i = 0;; i = i + 1) if (i == 7) return i;'
+
+# すべて省略
+assert 42 'i = 0; for (;;) if (i == 42) return i; else i = i + 1;'
+
+# while の中に if-else（1〜10の偶数の合計: 2+4+6+8+10 = 30）
+assert 30 'i = 0; sum = 0; while (i <= 10) if (i / 2 * 2 == i) sum = sum + (i = i + 1) - 1; else i = i + 1; return sum;'
+
+# 二重 for ループ（掛け算の合計: 3 x 4 = 12回加算）
+assert 12 'cnt = 0; for (i = 0; i < 3; i = i + 1) for (j = 0; j < 4; j = j + 1) cnt = cnt + 1; return cnt;'
+
+# 二重ループから特定の条件で早期 return（スタックがズレていないか確認）
+assert 12 'for (i = 1; i <= 5; i = i + 1) for (j = 1; j <= 5; j = j + 1) if (i * j == 12) return i * j; return 0;'
+
+assert 15 'if1 = 5; else2 = 10; return if1 + else2;'
+assert 20 'while_x = 12; for_y = 8; return while_x + for_y;'
+assert 99 'return_val = 99; return return_val;'
+
+# フィボナッチ数の10番目（0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55）
+assert 55 'a = 0; b = 1; for (i = 0; i < 10; i = i + 1) b = (a = (t = a) + b) - b; return a;'
 echo OK

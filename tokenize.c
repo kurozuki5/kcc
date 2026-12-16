@@ -97,12 +97,12 @@ static Token *new_token(TokenKind kind, Token *cur, char *str, int len)
 }
 
 // キーワード
-bool keyword(char *p, char *word, int len, Token *cur)
+static bool keyword(char **p, char *word, int len, Token **cur)
 {
-  if (startswith(p, word) && !is_ident2(p[len]))
+  if (startswith(*p, word) && !is_ident2((*p)[len]))
   {
-    cur = new_token(TK_RESERVED, cur, p, len);
-    p += len;
+    *cur = new_token(TK_RESERVED, *cur, *p, len);
+    *p += len;
     return true;
   }
   return false;
@@ -130,9 +130,10 @@ void tokenize(void)
       p += 6;
       continue;
     }
-    if(keyword(p,"if",2,cur))continue;
-    if(keyword(p,"else",6,cur))continue;
-    if(keyword(p,"while",6,cur))continue;
+    if(keyword(&p,"if",2,&cur))continue;
+    if(keyword(&p,"else",4,&cur))continue;
+    if(keyword(&p,"while",5,&cur))continue;
+    if(keyword(&p,"for",3,&cur))continue;
 
     // 識別子
     if (is_ident1(*p))
