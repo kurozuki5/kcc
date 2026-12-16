@@ -62,6 +62,7 @@ typedef enum
   ND_IF,     // if
   ND_FOR,    // for
   ND_WHILE,  // while
+  ND_BLOCK,  //{}
   ND_NUM,    // 整数
 } NodeKind;
 
@@ -71,6 +72,7 @@ struct Node
   NodeKind kind; // ノードの型
   Node *lhs;     // 左辺
   Node *rhs;     // 右辺
+  Node *next;    //ブロック内の次の文 
   //"if","while","for"用
   Node *init;
   Node *inc;

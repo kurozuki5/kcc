@@ -110,6 +110,16 @@ void gen(Node *node)
         printf("  push 0\n"); // mainループの pop rax と帳尻を合わせるダミー値
         return;
     }
+    case ND_BLOCK:
+    {
+        for(Node *n=node->lhs;n;n=n->next)
+        {
+            gen(n);
+            printf("pop rax\n");
+        }
+        printf("push 0\n");
+        return;
+    }
     default:
         break;
     }

@@ -104,6 +104,18 @@ static Node *stmt(void)
     node->then = stmt();
     return node;
   }
+  else if (consume("{"))
+  {
+    Node head;
+    Node *cur = &head;
+    while (!consume("}"))
+    {
+      cur->next = stmt();
+      cur = cur->next;
+    }
+    node = new_node(ND_BLOCK, head.next, NULL);
+    return node;
+  }
   else
   {
     node = expr();

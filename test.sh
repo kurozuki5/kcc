@@ -112,4 +112,13 @@ assert 99 'return_val = 99; return return_val;'
 
 # フィボナッチ数の10番目（0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55）
 assert 55 'a = 0; b = 1; for (i = 0; i < 10; i = i + 1) b = (a = (t = a) + b) - b; return a;'
+
+# 基本的なブロック文と空ブロック
+assert 3 '{ 1; { 2; } return 3; }'
+
+# if-else と組み合わせた複数文
+assert 10 'a = 0; b = 0; if (1) { a = 3; b = 7; } else { a = 1; b = 2; } return a + b;'
+
+# for ループの中で複数文（さっきのフィボナッチが普通に書ける！）
+assert 55 'a = 0; b = 1; for (i = 0; i < 10; i = i + 1) { t = a; a = a + b; b = t; } return a;'
 echo OK
